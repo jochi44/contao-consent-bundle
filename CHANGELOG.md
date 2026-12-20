@@ -2,7 +2,7 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
-## Unreleased
+## 1.1.5 (2026-12-20)
 
 - The back end menu entry of the banner is now "Einwilligung (Cookies)"
   (English "Consent (cookies)", Italian "Consenso (cookie)"), so it is clear at
