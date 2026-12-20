@@ -133,6 +133,22 @@ test("settings wrap Tab, keep aria-modal, and are not :modal", async ({ page }) 
 	expect(await isNativeModal(page)).toBe(false);
 });
 
+test("settings keep Tab and Shift+Tab inside from a service details summary", async ({ page }) => {
+	await page.goto("/");
+	await page.evaluate(() => (window as any).juheConsent.open());
+	await expect(dialog(page)).toBeVisible();
+	const summaries = dialog(page).locator("details > summary");
+	const count = await summaries.count();
+	expect(count).toBeGreaterThan(0);
+	for (let i = 0; i < count; i++) {
+		for (const key of ["Shift+Tab", "Tab"]) {
+			await summaries.nth(i).focus();
+			await page.keyboard.press(key);
+			expect(await focusInBanner(page)).toBe(true);
+		}
+	}
+});
+
 test("with a close button, Esc in the card dismisses it; in its settings Esc goes back", async ({ page }) => {
 	await page.goto("/");
 	await expect(dialog(page)).toBeVisible();

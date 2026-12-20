@@ -678,8 +678,15 @@
         setHidden('save', !open);
     };
 
-    const tabStops = () => [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((element) => {
+    const tabStops = () => [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), details > summary, [tabindex]:not([tabindex="-1"])')].filter((element) => {
         if (element.hidden || element.closest('[hidden]')) {
+            return false;
+        }
+
+        // Inside a closed <details> only its own <summary> takes focus.
+        const closed = element.closest('details:not([open])');
+
+        if (closed && element.parentElement !== closed) {
             return false;
         }
 
@@ -937,7 +944,8 @@
         escaped();
     });
 
-    dialog.addEventListener('wheel', (event) => {
+    // While blocking, a wheel turn or a touch drag on the scrim must not scroll the page.
+    const holdPage = (event) => {
         if (!isBlocking()) {
             return;
         }
@@ -949,7 +957,10 @@
         }
 
         event.preventDefault();
-    }, { passive: false });
+    };
+
+    dialog.addEventListener('wheel', holdPage, { passive: false });
+    dialog.addEventListener('touchmove', holdPage, { passive: false });
 
     document.addEventListener('click', (event) => {
         const load = event.target.closest('.juhe-consent-placeholder [data-juhe-consent-load], .juhe-consent-placeholder [data-juhe-consent-allow]');

@@ -2,6 +2,13 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## 1.1.7 (2026-12-20)
+
+- Blocking settings: Tab and Shift+Tab from a service's "Details" summary stay
+  inside the dialog (the summary was missing from the Tab trap).
+- Blocking banner and settings: a touch drag on the scrim no longer scrolls the
+  page behind it, like the mouse wheel before.
+
 ## 1.1.6 (2026-12-20)
 
 - The banner and the settings open as a non-modal dialog (`show()`). Blocking
