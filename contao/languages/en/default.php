@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$GLOBALS['TL_LANG']['MOD']['juhe_consent'] = ['Consent', 'Consent banner, groups and services'];
+$GLOBALS['TL_LANG']['MOD']['juhe_consent'] = ['Consent (cookies)', 'Consent banner, groups and services'];
 $GLOBALS['TL_LANG']['MOD']['juhe_consent_log'] = ['Consent log', 'Consent log without IP addresses or user agents'];
 $GLOBALS['TL_LANG']['MOD']['tl_juhe_consent_group'] = 'Groups';
 $GLOBALS['TL_LANG']['MOD']['tl_juhe_consent_service'] = 'Services';

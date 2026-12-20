@@ -16,7 +16,7 @@ composer require juhe-it-solutions/contao-consent-bundle
 ```
 
 Then update the database (Contao Manager or `contao:migrate`), create a
-banner under "System > Consent" and select it in the root page. In the
+banner under "System > Consent (cookies)" and select it in the root page. In the
 banner's group list, "Notwendige Gruppe anlegen" adds the essential group and
 the service that describes the stored choice. Add the optional groups and
 services (or the shipped provider presets) yourself.

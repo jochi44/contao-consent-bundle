@@ -2,6 +2,12 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## Unreleased
+
+- The back end menu entry of the banner is now "Einwilligung (Cookies)"
+  (English "Consent (cookies)", Italian "Consenso (cookie)"), so it is clear at
+  a glance what it configures. The consent log entry keeps its name.
+
 ## 1.1.4 (2026-11-24)
 
 - Site search: the banner is no longer indexed. Its texts were the same on
