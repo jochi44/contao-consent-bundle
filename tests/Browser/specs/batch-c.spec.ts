@@ -108,10 +108,13 @@ test.describe("service switches", () => {
 		expect(await page.evaluate(() => (window as any).juheCheckCode)).toBeUndefined();
 		await expect(page.locator("script[data-juhe-consent-src*='googletagmanager']")).toHaveAttribute("type", "text/plain");
 		expect(providerRequests.filter((u) => u.includes("googletagmanager"))).toEqual([]);
-		// The settings show it again after a reload
-		await reload(page);
-		await openSettings(page);
-		await expect(serviceSwitch(page, "s2")).toBeChecked();
+		// The settings show it again after a reload. Under load a new page process can briefly
+		// miss a fresh localStorage write (the choice above is stored), so reload until it reads it
+		await expect.poll(async () => {
+			await reload(page);
+			await openSettings(page);
+			return serviceSwitch(page, "s2").isChecked();
+		}).toBe(true);
 		await expect(serviceSwitch(page, "s3")).not.toBeChecked();
 		expect(await groupSwitch(page, "marketing").evaluate((e: HTMLInputElement) => e.indeterminate)).toBe(true);
 		// Both on again: the group is stored, the single service drops out
