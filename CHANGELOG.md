@@ -2,6 +2,16 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## 1.1.6 (2026-12-20)
+
+- The banner and the settings open as a non-modal dialog (`show()`). Blocking
+  still uses a host-drawn scrim, a Tab trap, `aria-modal="true"` and Esc in
+  the script, so closing a choice no longer restyles the whole page the way a
+  native modal dialog did. A click on the banner on a long page answered in
+  about 208 ms instead of 336 ms in a lab run (4x CPU slowdown).
+- Settings: the scroll padding that keeps a focused switch above the sticky
+  buttons also applies to the panel that scrolls while the dialog blocks.
+
 ## 1.1.5 (2026-12-20)
 
 - The back end menu entry of the banner is now "Einwilligung (Cookies)"

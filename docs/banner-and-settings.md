@@ -5,8 +5,9 @@
   (Google Analytics, YouTube, ...). One group is "technisch notwendig".
 - **Card and settings:** first visit shows a small card at the bottom left
   that leaves the page usable: "Nur notwendige", "Alle akzeptieren" (same
-  look), "Einstellungen". The settings are a modal dialog with one switch
-  per group and, in the service details, one switch per optional service.
+  look), "Einstellungen". The settings are a blocking dialog (`aria-modal`)
+  with one switch per group and, in the service details, one switch per
+  optional service.
   They open again from the content element and the front end module
   "Cookie-Einstellungen", the insert tag `{{juhe_consent::settings}}`, any
   link to `#juhe-consent` (or the older `#cookie-einstellungen`) and any
@@ -31,7 +32,7 @@
   top left, top centre or top right, and the bar at the bottom (default) or
   the top. The card keeps 1rem from the edges and never grows beyond the
   viewport, and the settings always open in the centre. "Seite bis zur Entscheidung
-  sperren" makes the first-visit banner modal with a scrim. The banner's
+  sperren" makes the first-visit banner blocking with a scrim. The banner's
   privacy policy and imprint pages are never blocked: there it asks as a
   non-modal dialog, so visitors can read them before they choose.
 - **Pages without automatic opening:** "Nicht automatisch öffnen auf" lists

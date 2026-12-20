@@ -39,7 +39,7 @@ const core6 = execFileSync("docker", ["exec", "juhe-consent-browser-php", "php",
 const stored6or5 = (decoded: string, encoded: string): string => (core6 ? decoded : encoded);
 
 const dialog = (page: Page) => page.locator("#juhe-consent");
-const isModal = (page: Page) => dialog(page).evaluate((d) => d.matches(":modal"));
+const isBlocking = (page: Page) => dialog(page).evaluate((d) => d.getAttribute("aria-modal") === "true");
 const settled = async (page: Page): Promise<void> => {
 	await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 	await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
@@ -76,7 +76,7 @@ test.describe("excluded pages", () => {
 			expect(await page.evaluate(() => (window as any).juheConsent.has("marketing")), pass).toBe(false);
 			await page.goto("/");
 			await expect(dialog(page), pass).toBeVisible();
-			expect(await isModal(page), pass).toBe(true);
+			expect(await isBlocking(page), pass).toBe(true);
 		}
 		expect(await cacheHeader(page, "/kontakt")).toMatch(/fresh/);
 		expect(providerRequests).toEqual([]);
@@ -86,7 +86,7 @@ test.describe("excluded pages", () => {
 		await page.goto("/kontakt");
 		await page.evaluate(() => (window as any).juheConsent.open());
 		await expect(dialog(page)).toBeVisible();
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
 		await page.keyboard.press("Escape");
 		await expect(dialog(page)).toBeHidden();
 		// The placeholder still loads on request
@@ -180,7 +180,7 @@ test.describe("position", () => {
 					if (position === "center") expect(Math.abs(box.y + box.height / 2 - height / 2), where).toBeLessThan(2);
 				}
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), where).toBe(true);
-				expect(await isModal(page), where).toBe(false);
+				expect(await isBlocking(page), where).toBe(false);
 				await page.keyboard.press("Tab");
 				await tabOut(page);
 			}
@@ -211,9 +211,9 @@ test.describe("position", () => {
 				if (barPosition === "top") expect(box.y).toBeLessThan(1);
 				else expect(box.y + box.height).toBeGreaterThan(height - 1);
 				expect(await dialog(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
-				expect(await isModal(page)).toBe(true);
+				expect(await isBlocking(page)).toBe(true);
 				await page.keyboard.press("Escape");
-				expect(await isModal(page)).toBe(false);
+				expect(await isBlocking(page)).toBe(false);
 				await tabOut(page);
 			}
 			await axe(page, "#juhe-consent");
@@ -259,7 +259,8 @@ test.describe("position", () => {
 	});
 
 	test("forced colors and reduced motion in a top position", async ({ page }) => {
-		banner("layout='card', position='top-right'");
+		// The zoom test before this one resets blocking, but runs in Chromium only
+		banner("layout='card', position='top-right', blocking=0");
 		await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
 		await page.goto("/");
 		expect(await dialog(page).evaluate((e) => getComputedStyle(e).animationName)).toBe("none");

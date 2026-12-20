@@ -20,7 +20,8 @@ const sql = (query: string): void => {
 const setBanner = (layout: string, blocking: boolean): void => sql(`UPDATE tl_juhe_consent_banner SET layout='${layout}', blocking=${blocking ? 1 : 0} WHERE id=1`);
 
 const dialog = (page: Page) => page.locator("#juhe-consent");
-const isModal = (page: Page) => dialog(page).evaluate((d) => d.matches(":modal"));
+const isNativeModal = (page: Page) => dialog(page).evaluate((d) => d.matches(":modal"));
+const isBlocking = (page: Page) => dialog(page).evaluate((d) => d.getAttribute("aria-modal") === "true");
 const active = (page: Page) =>
 	page.evaluate(() => {
 		const el = document.activeElement;
@@ -98,7 +99,8 @@ test("first visit, accept all, reopen and withdraw", async ({ page, context }) =
 test("card: not modal, no keyboard trap, axe clean", async ({ page }) => {
 	await page.goto("/");
 	await expect(dialog(page)).toBeVisible();
-	expect(await isModal(page)).toBe(false);
+	expect(await isBlocking(page)).toBe(false);
+	expect(await isNativeModal(page)).toBe(false);
 	expect(await page.evaluate(() => (window as any).juheConsent.pending())).toBe(true);
 	await page.keyboard.press("Tab");
 	expect(await focusInBanner(page)).toBe(true);
@@ -109,10 +111,32 @@ test("card: not modal, no keyboard trap, axe clean", async ({ page }) => {
 	await axe(page, "#juhe-consent");
 });
 
+test("settings wrap Tab, keep aria-modal, and are not :modal", async ({ page }) => {
+	await page.goto("/");
+	await page.evaluate(() => (window as any).juheConsent.open());
+	await expect(dialog(page)).toBeVisible();
+	expect(await isBlocking(page)).toBe(true);
+	expect(await isNativeModal(page)).toBe(false);
+	const first = await active(page);
+	await page.keyboard.press("Shift+Tab");
+	expect(await focusInBanner(page)).toBe(true);
+	expect(await active(page)).not.toBe(first);
+	await page.keyboard.press("Tab");
+	expect(await active(page)).toBe(first);
+	for (let i = 0; i < 30; i++) {
+		await page.keyboard.press("Tab");
+		expect(await focusInBanner(page)).toBe(true);
+	}
+	await page.keyboard.press("Escape");
+	await expect(dialog(page)).toBeVisible();
+	expect(await isBlocking(page)).toBe(false);
+	expect(await isNativeModal(page)).toBe(false);
+});
+
 test("with a close button, Esc in the card dismisses it; in its settings Esc goes back", async ({ page }) => {
 	await page.goto("/");
 	await expect(dialog(page)).toBeVisible();
-	expect(await isModal(page)).toBe(false);
+	expect(await isBlocking(page)).toBe(false);
 	await page.evaluate(() => {
 		const form = document.createElement("form");
 		form.method = "dialog";
@@ -120,10 +144,10 @@ test("with a close button, Esc in the card dismisses it; in its settings Esc goe
 		document.querySelector("#juhe-consent")!.append(form);
 	});
 	await page.locator("[data-juhe-consent-action='settings']").click();
-	expect(await isModal(page)).toBe(true);
+	expect(await isBlocking(page)).toBe(true);
 	await page.keyboard.press("Escape");
 	await expect(dialog(page)).toBeVisible();
-	expect(await isModal(page)).toBe(false);
+	expect(await isBlocking(page)).toBe(false);
 	await page.locator("[data-juhe-consent-action='all']").focus();
 	await page.keyboard.press("Escape");
 	await expect(dialog(page)).toBeHidden();
@@ -144,7 +168,7 @@ test("settings from the opener: modal, Esc goes back, focus returns to the opene
 	});
 	await opener.focus();
 	await page.keyboard.press("Enter");
-	expect(await isModal(page)).toBe(true);
+	expect(await isBlocking(page)).toBe(true);
 	expect(await active(page)).toBe("input=marketing.juhe-consent-switch");
 	await openDetails(page);
 	await axe(page, "#juhe-consent");
@@ -153,7 +177,7 @@ test("settings from the opener: modal, Esc goes back, focus returns to the opene
 	await expect(page.locator("input[value='marketing']")).toBeChecked();
 	await page.keyboard.press("Escape");
 	await expect(dialog(page)).toBeVisible();
-	expect(await isModal(page)).toBe(false);
+	expect(await isBlocking(page)).toBe(false);
 	expect(await active(page)).toBe("a.juhe-consent-settings-button");
 	// After a choice from the settings, focus is back on the opener as well
 	await page.keyboard.press("Enter");
@@ -319,7 +343,8 @@ test.describe.serial("bar layout, blocking", () => {
 		await page.goto("/");
 		await expect(dialog(page)).toBeVisible();
 		await expect(dialog(page)).toHaveAttribute("data-juhe-consent-layout", "bar");
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
+		expect(await isNativeModal(page)).toBe(false);
 		await expect(page.locator("[data-juhe-consent-settings]")).toBeVisible();
 		await expect(page.locator("[data-juhe-consent-action='save']")).toBeVisible();
 		await expect(page.locator("[data-juhe-consent-action='settings']")).toBeHidden();
@@ -328,7 +353,7 @@ test.describe.serial("bar layout, blocking", () => {
 		expect(await tabThroughUnobscured(page)).toEqual([]);
 		await page.keyboard.press("Escape");
 		await expect(dialog(page)).toBeVisible();
-		expect(await isModal(page)).toBe(false);
+		expect(await isBlocking(page)).toBe(false);
 		expect(await focusInBanner(page)).toBe(true);
 		expect(await page.evaluate(() => (window as any).juheConsent.pending())).toBe(true);
 		await tabOut(page);
@@ -337,7 +362,7 @@ test.describe.serial("bar layout, blocking", () => {
 		expect(await page.evaluate(() => (window as any).juheConsent.pending())).toBe(false);
 		await page.locator(".juhe-consent-settings-button").focus();
 		await page.keyboard.press("Enter");
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
 		await page.keyboard.press("Escape");
 		await expect(dialog(page)).toBeHidden();
 		expect(await active(page)).toBe("a.juhe-consent-settings-button");
@@ -353,7 +378,7 @@ test.describe.serial("bar layout, blocking", () => {
 				document.querySelector("#juhe-consent")!.append(form);
 			});
 		await page.goto("/");
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
 		await addClose();
 		await page.locator("[data-juhe-consent-action='close']").click();
 		await expect(dialog(page)).toBeHidden();
@@ -363,7 +388,7 @@ test.describe.serial("bar layout, blocking", () => {
 		await page.goto("/");
 		await expect(dialog(page)).toBeHidden();
 		await page.locator(".juhe-consent-settings-button").click();
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
 		// After the opener, close only closes and stores nothing
 		await addClose();
 		await page.locator("[data-juhe-consent-action='close']").click();
@@ -373,13 +398,14 @@ test.describe.serial("bar layout, blocking", () => {
 		const fresh = await context.browser()!.newPage();
 		await fresh.goto(page.url());
 		await expect(fresh.locator("#juhe-consent")).toBeVisible();
-		expect(await fresh.locator("#juhe-consent").evaluate((d) => d.matches(":modal"))).toBe(true);
+		expect(await fresh.locator("#juhe-consent").evaluate((d) => d.getAttribute("aria-modal") === "true")).toBe(true);
+		expect(await fresh.locator("#juhe-consent").evaluate((d) => d.matches(":modal"))).toBe(false);
 		await fresh.close();
 	});
 
 	test("with a close button, Esc on the blocking bar does what the close button does", async ({ page }) => {
 		await page.goto("/");
-		expect(await isModal(page)).toBe(true);
+		expect(await isBlocking(page)).toBe(true);
 		await page.evaluate(() => {
 			const form = document.createElement("form");
 			form.method = "dialog";

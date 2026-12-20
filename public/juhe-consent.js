@@ -608,16 +608,25 @@
      * scroll the headline and text away (a long text on a phone), focus starts at
      * the headline instead, as the APG dialog pattern recommends.
      */
+    const scroller = () => {
+        const inner = dialog.querySelector('.juhe-consent__inner');
+
+        return inner && 'hidden' === getComputedStyle(dialog).overflow ? inner : dialog;
+    };
+
     const focusStart = (target) => {
+        const box = scroller();
         dialog.scrollTop = 0;
+        box.scrollTop = 0;
         const start = target && visible(target) ? target : headline || target;
         start?.focus({ preventScroll: true });
 
-        // Firefox scrolls to the control showModal() focused only after this
+        // Firefox scrolls to the control the dialog focused only after this
         if (start === headline) {
             requestAnimationFrame(() => {
                 if (document.activeElement === headline) {
                     dialog.scrollTop = 0;
+                    box.scrollTop = 0;
                 }
             });
         }
@@ -669,10 +678,24 @@
         setHidden('save', !open);
     };
 
+    const tabStops = () => [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((element) => {
+        if (element.hidden || element.closest('[hidden]')) {
+            return false;
+        }
+
+        const style = getComputedStyle(element);
+
+        return 'none' !== style.display && 'hidden' !== style.visibility;
+    });
+
+    const isBlocking = () => 'true' === dialog.getAttribute('aria-modal');
+
     /*
      * The card leaves the page usable and sits first in the page, so the Tab key
-     * reaches it first. Modal are the settings, the bar when it is reopened, and a
-     * blocking banner until Esc releases the page.
+     * reaches it first. Blocking (aria-modal, a script focus trap, a host-drawn
+     * scrim) are the settings, the bar when it is reopened, and a first-visit
+     * banner until Esc releases the page. Never showModal(): closing a native
+     * modal dialog restyles the whole page.
      */
     const show = (withSettings) => {
         checkboxes.forEach((checkbox) => {
@@ -702,11 +725,12 @@
             document.body.prepend(dialog);
         }
 
-        if (withSettings || !released) {
-            dialog.showModal();
+        const blocking = withSettings || !released;
+        dialog.setAttribute('aria-modal', blocking ? 'true' : 'false');
+        dialog.show();
+
+        if (blocking) {
             focusStart(withSettings && !bar ? settings.querySelector('input:not([disabled])') : firstAction());
-        } else {
-            dialog.show();
         }
 
         shown = true;
@@ -769,6 +793,7 @@
         }
 
         shown = false;
+        dialog.setAttribute('aria-modal', 'false');
         dialog.close();
         closed();
     };
@@ -779,6 +804,7 @@
     const choose = (groups, allowedServices) => {
         save(groups, allowedServices);
         shown = false;
+        dialog.setAttribute('aria-modal', 'false');
         dialog.close();
         closed();
     };
@@ -788,21 +814,15 @@
      * Esc. The script's own closes set "shown" first, because their close event
      * can arrive much later.
      */
-    dialog.addEventListener('close', () => {
+    /*
+     * What Esc does on an open dialog without a choice. With a close button Esc does
+     * what that button does. Otherwise, before a choice, the settings go back to the
+     * banner and a blocking banner releases the page and stays open, not blocking.
+     * After a choice (settings reopened later) Esc closes the dialog.
+     */
+    const escaped = () => {
         const withSettings = shownWithSettings;
 
-        if (dialog.open || !shown) {
-            return;
-        }
-
-        shown = false;
-
-        /*
-         * Closed without a choice, which only Esc does (the "cancel" event does not
-         * always fire). With a close button Esc does what it does. Otherwise the
-         * settings go back to the banner, and the blocking banner releases the page
-         * and stays as a non-modal dialog.
-         */
         if (prompting() && escDismisses(withSettings)) {
             dismiss();
 
@@ -817,14 +837,26 @@
             show(false);
 
             const back = withSettings && !bar ? button('settings') : null;
-            const target = !dialog.matches(':modal') && opener?.isConnected ? opener : back || firstAction();
+            const target = !isBlocking() && opener?.isConnected ? opener : back || firstAction();
             opener = null;
             target?.focus();
 
             return;
         }
 
+        shown = false;
+        dialog.setAttribute('aria-modal', 'false');
+        dialog.close();
         closed();
+    };
+
+    // A close from outside this script (form method="dialog", another script) counts as Esc
+    dialog.addEventListener('close', () => {
+        if (dialog.open || !shown) {
+            return;
+        }
+
+        escaped();
     });
 
     // Keep the focused element above the sticky buttons; WebKit ignores scroll-padding when focusing
@@ -839,7 +871,7 @@
             const overlap = event.target.getBoundingClientRect().bottom - buttons.getBoundingClientRect().top;
 
             if (overlap > 0) {
-                dialog.scrollBy(0, overlap + 8);
+                scroller().scrollBy(0, overlap + 8);
             }
         });
     });
@@ -863,13 +895,61 @@
         }
     });
 
-    // A non-modal banner gets no close event from Esc: with a close button, Esc inside it dismisses it too
     dialog.addEventListener('keydown', (event) => {
-        if ('Escape' === event.key && !event.defaultPrevented && dialog.open && !dialog.matches(':modal') && escDismisses(shownWithSettings)) {
-            event.preventDefault();
-            dismiss();
+        if (!dialog.open) {
+            return;
+        }
+
+        if ('Tab' === event.key && isBlocking()) {
+            const stops = tabStops();
+
+            if (!stops.length) {
+                event.preventDefault();
+
+                return;
+            }
+
+            const first = stops[0];
+            const last = stops[stops.length - 1];
+            const current = document.activeElement;
+
+            if (event.shiftKey && (current === first || !dialog.contains(current))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
+                event.preventDefault();
+                first.focus();
+            }
         }
     });
+
+    // A non-modal dialog ignores Esc: the blocking dialog, and a banner with a close button, handle it here
+    document.addEventListener('keydown', (event) => {
+        if ('Escape' !== event.key || event.defaultPrevented || !dialog.open || !shown) {
+            return;
+        }
+
+        if (!isBlocking() && !escDismisses(shownWithSettings)) {
+            return;
+        }
+
+        event.preventDefault();
+        escaped();
+    });
+
+    dialog.addEventListener('wheel', (event) => {
+        if (!isBlocking()) {
+            return;
+        }
+
+        const inner = dialog.querySelector('.juhe-consent__inner');
+
+        if (inner && inner.contains(event.target)) {
+            return;
+        }
+
+        event.preventDefault();
+    }, { passive: false });
 
     document.addEventListener('click', (event) => {
         const load = event.target.closest('.juhe-consent-placeholder [data-juhe-consent-load], .juhe-consent-placeholder [data-juhe-consent-allow]');
@@ -957,6 +1037,7 @@
 
         if (dialog.open && !shownWithSettings && !prompting()) {
             shown = false;
+            dialog.setAttribute('aria-modal', 'false');
             dialog.close();
             document.dispatchEvent(new CustomEvent('juhe-consent:close', { cancelable: true }));
         }
