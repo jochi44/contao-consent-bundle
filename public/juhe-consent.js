@@ -214,8 +214,30 @@
         return link;
     };
 
+    // WebKit (Safari) does not upgrade custom elements that come out of a <template> by importNode(): once the
+    // script that defines them runs, they stay plain elements without a shadow root. Built anew in this document
+    // they upgrade as everywhere else. Elements with a dash in the name only (autonomous custom elements).
+    const upgradable = (fragment) => {
+        fragment.querySelectorAll('*').forEach((old) => {
+            if (!old.localName.includes('-') || old.namespaceURI !== 'http://www.w3.org/1999/xhtml') {
+                return;
+            }
+
+            const element = document.createElement(old.localName);
+
+            for (const { name, value } of old.attributes) {
+                element.setAttribute(name, value);
+            }
+
+            element.append(...old.childNodes);
+            old.replaceWith(element);
+        });
+
+        return fragment;
+    };
+
     const content = (template) => {
-        const fragment = document.importNode(template.content, true);
+        const fragment = upgradable(document.importNode(template.content, true));
         fragment.querySelectorAll('script').forEach((old) => old.replaceWith(runnable(old)));
 
         return fragment;
@@ -308,7 +330,7 @@
 
     // The code of a template goes in place first; its scripts start one by one afterwards
     const insertCode = (template) => {
-        const fragment = document.importNode(template.content, true);
+        const fragment = upgradable(document.importNode(template.content, true));
         const pairs = [...fragment.querySelectorAll('script')].map((old) => {
             const slot = document.createComment('');
             old.replaceWith(slot);
