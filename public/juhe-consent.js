@@ -214,30 +214,15 @@
         return link;
     };
 
-    // WebKit (Safari) does not upgrade custom elements that come out of a <template> by importNode(): once the
-    // script that defines them runs, they stay plain elements without a shadow root. Built anew in this document
-    // they upgrade as everywhere else. Elements with a dash in the name only (autonomous custom elements).
-    const upgradable = (fragment) => {
-        fragment.querySelectorAll('*').forEach((old) => {
-            if (!old.localName.includes('-') || old.namespaceURI !== 'http://www.w3.org/1999/xhtml') {
-                return;
-            }
-
-            const element = document.createElement(old.localName);
-
-            for (const { name, value } of old.attributes) {
-                element.setAttribute(name, value);
-            }
-
-            element.append(...old.childNodes);
-            old.replaceWith(element);
-        });
-
-        return fragment;
-    };
+    // A copy of a template's content. cloneNode() and not document.importNode(): Safari (WebKit) creates
+    // the page's custom element registry only once a script reads window.customElements, and elements that
+    // importNode() copied before that never upgrade, even after customElements.upgrade(), so a widget
+    // (for example <vfy-booking-calender>) stays empty. A clone takes the page's registry when it is
+    // inserted and upgrades in every browser.
+    const copy = (template) => template.content.cloneNode(true);
 
     const content = (template) => {
-        const fragment = upgradable(document.importNode(template.content, true));
+        const fragment = copy(template);
         fragment.querySelectorAll('script').forEach((old) => old.replaceWith(runnable(old)));
 
         return fragment;
@@ -330,7 +315,7 @@
 
     // The code of a template goes in place first; its scripts start one by one afterwards
     const insertCode = (template) => {
-        const fragment = upgradable(document.importNode(template.content, true));
+        const fragment = copy(template);
         const pairs = [...fragment.querySelectorAll('script')].map((old) => {
             const slot = document.createComment('');
             old.replaceWith(slot);

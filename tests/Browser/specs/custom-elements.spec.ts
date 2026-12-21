@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // A template may hold a custom element whose script defines it later, for example
-// a booking widget in a handwritten placeholder. WebKit does not upgrade an element
-// that importNode() copied out of a template, so the loader builds such elements anew.
+// a booking widget in a handwritten placeholder. Safari did not upgrade an element
+// that importNode() copied out of a template before any script had read
+// window.customElements, so the loader clones the template content instead.
 // The element is defined from the test after the content is in place, as a widget
-// script does once it has loaded.
+// script does once it has loaded. The WebKit of Playwright 1.66 has the bug fixed,
+// so here these tests guard the behaviour, not the Safari workaround itself.
 
 const define = (page: Page, tag: string): Promise<void> =>
 	page.evaluate((name) => {

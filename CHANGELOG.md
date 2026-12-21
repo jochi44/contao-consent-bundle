@@ -6,9 +6,12 @@ All notable changes to this bundle. Versions follow semantic versioning.
 
 - Safari: a custom element in a placeholder or in the code of a service (for
   example a booking widget like `<vfy-booking-calender>`) stayed empty once its
-  script had defined it. WebKit does not upgrade elements that `importNode()`
-  copied out of a `<template>`; the loader now builds elements with a dash in
-  their name anew in the page. Other browsers behave as before.
+  script had defined it. Safari creates the page's custom element registry only
+  once a script reads `window.customElements`, and elements that
+  `document.importNode()` had copied out of a `<template>` before that never
+  upgraded. The loader now clones the template content, which takes the page's
+  registry when it is inserted. Other browsers behave as before. Reported and
+  first fixed by tonsinn (#2, #3).
 
 ## 1.1.7 (2026-12-20)
 
