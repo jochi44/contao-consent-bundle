@@ -18,6 +18,7 @@
     .set('data-juhe-consent-layout', banner.layout)
     .set('data-juhe-consent-position', banner.position|default(banner.layout == 'bar' ? 'bottom' : 'bottom-left'))
     .set('data-juhe-consent-blocking', banner.blocking)
+    .set('aria-hidden', 'true')
 }}{% endblock %}>
     <div class="juhe-consent__inner">
         {% block headline %}<h2 class="juhe-consent__headline" id="juhe-consent-headline">{{ banner.headline }}</h2>{% endblock %}

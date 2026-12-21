@@ -11,6 +11,11 @@ The banner targets WCAG 2.2 AA; `axe-core` reports no violations in any state.
   has one: the banner closes without consent for the browser session. Without
   a close button, Esc on a blocking banner releases the page: the banner stays
   visible as a non-modal dialog and the page is usable again.
+- **Hidden when closed:** the closed dialog carries `aria-hidden="true"` (the
+  template renders it, the script drops it before the dialog opens and sets it
+  again on every way of closing). A reader view such as Firefox's otherwise
+  takes the banner text for the page's content, because it does not know that
+  a `<dialog>` without `open` is not shown.
 - **Focus:** the settings focus the first switch, a blocking banner or the
   bar its first button. The dialog opens at its start: when that control is
   not in view (a long text on a phone), focus starts at the headline. After the choice or Esc, focus returns to the button or

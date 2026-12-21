@@ -12,6 +12,11 @@ All notable changes to this bundle. Versions follow semantic versioning.
   upgraded. The loader now clones the template content, which takes the page's
   registry when it is inserted. Other browsers behave as before. Reported and
   first fixed by tonsinn (#2, #3).
+- Reader view: Firefox's reader view showed the banner text instead of the
+  page's content on some pages, also after the banner was closed (#4). Its
+  Readability engine does not know that a closed `<dialog>` is not shown. The
+  closed banner now carries `aria-hidden="true"`; it goes while the banner is
+  open.
 
 ## 1.1.7 (2026-12-20)
 

@@ -704,6 +704,20 @@
 
     const isBlocking = () => 'true' === dialog.getAttribute('aria-modal');
 
+    // A reader view (Firefox's Readability) does not know that a <dialog> without "open" is not shown and may
+    // take the banner text for the page's content. The closed dialog carries aria-hidden (the template renders
+    // it); show() drops it before it opens, and every way of closing sets it again.
+    const markHidden = () => {
+        if (dialog.open) {
+            dialog.removeAttribute('aria-hidden');
+        } else {
+            dialog.setAttribute('aria-hidden', 'true');
+        }
+    };
+
+    new MutationObserver(markHidden).observe(dialog, { attributeFilter: ['open'] });
+    markHidden();
+
     /*
      * The card leaves the page usable and sits first in the page, so the Tab key
      * reaches it first. Blocking (aria-modal, a script focus trap, a host-drawn
@@ -741,6 +755,7 @@
 
         const blocking = withSettings || !released;
         dialog.setAttribute('aria-modal', blocking ? 'true' : 'false');
+        dialog.removeAttribute('aria-hidden');
         dialog.show();
 
         if (blocking) {

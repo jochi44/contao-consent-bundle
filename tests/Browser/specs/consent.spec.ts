@@ -209,6 +209,26 @@ test("settings from the opener: modal, Esc goes back, focus returns to the opene
 	await expect.poll(() => events).toEqual(["open:true", "open:false", "open:true", "close", "open:true", "close"]);
 });
 
+// Firefox's reader view (Readability) does not know that a <dialog> without "open" is not
+// shown and took the banner text for the page's content (#4). The closed dialog is aria-hidden.
+test("the closed dialog is aria-hidden, the open one is not", async ({ page, request }) => {
+	const html = await (await request.get("/")).text();
+	expect(html).toMatch(/<dialog\b[^>]*\bid="juhe-consent"[^>]*\baria-hidden="true"/);
+	await page.goto("/");
+	await expect(dialog(page)).toBeVisible();
+	await expect(dialog(page)).not.toHaveAttribute("aria-hidden");
+	await page.locator("[data-juhe-consent-action='essential']").click();
+	await expect(dialog(page)).toBeHidden();
+	await expect(dialog(page)).toHaveAttribute("aria-hidden", "true");
+	// Opened again, it is in the accessibility tree before focus moves into it
+	await page.locator(".juhe-consent-settings-button").click();
+	await expect(dialog(page)).not.toHaveAttribute("aria-hidden");
+	await expect(page.getByRole("dialog")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(dialog(page)).toBeHidden();
+	await expect(dialog(page)).toHaveAttribute("aria-hidden", "true");
+});
+
 test("placeholders: named buttons, focus moves to the loaded content", async ({ page }) => {
 	await page.goto("/");
 	await page.locator("[data-juhe-consent-action='essential']").click();
