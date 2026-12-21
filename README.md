@@ -7,7 +7,7 @@ data.
 
 ## Requirements
 
-PHP 8.3 or newer, Contao 5.7 or 6.0.
+PHP 8.3 or newer (tested up to PHP 8.6), Contao 5.7 LTS or 6.0.
 
 ## Installation
 
@@ -38,6 +38,29 @@ cache. Read `CHANGELOG.md` first when the website overrides templates.
 - [Styling and templates](docs/styling-and-templates.md)
 - [Translations](docs/translations.md)
 - [Testing](docs/testing.md)
+
+## Thanks
+
+Reports and fixes from the community make this bundle better. Thank you:
+
+- [tonsinn](https://github.com/tonsinn): Safari widgets that are custom
+  elements stayed empty; report and fix
+  ([#2](https://github.com/jochi44/contao-consent-bundle/issues/2),
+  [#3](https://github.com/jochi44/contao-consent-bundle/pull/3), 1.1.8)
+- [jonnysp](https://github.com/jonnysp): Firefox's reader view showed the
+  banner instead of the page
+  ([#4](https://github.com/jochi44/contao-consent-bundle/issues/4), 1.1.8)
+
+## Disclaimer
+
+Use at your own risk. The bundle is provided "as is", without any warranty,
+and is not legal advice. It is a tool: whether a website meets the GDPR, the
+ePrivacy rules or other laws depends on how it is configured and on the
+services the site uses. The website operator stays responsible for the
+banner texts, the services and their blocked hosts, the privacy policy and
+checking that nothing loads before consent. If in doubt, ask a lawyer or
+your data protection officer. Liability is limited as far as the law allows
+and as set out in the license.
 
 ## License
 

@@ -405,7 +405,7 @@ test.describe.serial("bar layout, blocking", () => {
 	});
 
 	test("a close button dismisses the banner for the session without consent", async ({ page, context }) => {
-		// A skin's close button, as Nexus prints it: inside a method="dialog" form
+		// A skin's close button, as a theme prints it: inside a method="dialog" form
 		const addClose = () =>
 			page.evaluate(() => {
 				const form = document.createElement("form");

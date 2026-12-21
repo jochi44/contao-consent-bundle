@@ -95,3 +95,5 @@
   `data-*` and others) and get the page's CSP nonce. Each service starts once
   per page. `juheConsent.whenLoaded(key)` and the event `juhe-consent:loaded`
   report when a service's external scripts have loaded (see [JavaScript API](javascript-api.md)).
+  Custom elements in the code or in a placeholder (a widget such as
+  `<booking-widget>`) upgrade once their script defines them, in Safari too.
