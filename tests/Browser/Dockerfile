@@ -1,10 +1,12 @@
 ARG PHP_VERSION=8.3
+# The PHP 8.6 images no longer ship mbstring, which Contao requires: it is built when missing.
 FROM php:${PHP_VERSION}-apache
 
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends git unzip libicu-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libzip-dev \
+	&& apt-get install -y --no-install-recommends git unzip libicu-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libzip-dev libonig-dev \
 	&& docker-php-ext-configure gd --with-jpeg --with-webp \
 	&& docker-php-ext-install intl pdo_mysql gd zip \
+	&& { php -m | grep -qx mbstring || docker-php-ext-install mbstring; } \
 	&& a2enmod rewrite headers \
 	&& rm -rf /var/lib/apt/lists/*
 

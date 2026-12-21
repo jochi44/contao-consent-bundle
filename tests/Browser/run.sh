@@ -2,13 +2,14 @@
 # Browser tests against a throwaway Contao install with this bundle.
 #
 #   tests/Browser/run.sh 5.7     Contao 5.7 on PHP 8.3 (the floor: oldest supported versions)
-#   tests/Browser/run.sh 6.0     Contao 6.0 on PHP 8.5 (the newest stack: newest PHP and packages)
+#   tests/Browser/run.sh 6.0     Contao 6.0 on PHP 8.6 (the newest stack: newest PHP and packages)
 #   tests/Browser/run.sh all     both, one after the other
 #
 # Extra arguments go to Playwright (for example a spec file or --project=chromium).
 # Needs Docker, Node.js 20+ and npm. The install gets its own Docker network,
 # MariaDB and Apache with PHP on 127.0.0.1:8199, and is removed at the end.
 #
+# PHP_VERSION=8.6 runs either version on another PHP instead (for example 5.7 on the newest PHP).
 # KEEP=1 keeps the containers; SKIP_PW=1 runs only the HTTP checks;
 # PROGRESS_FILE=<path> also writes the progress JSON there.
 set -euo pipefail
@@ -32,8 +33,8 @@ case "$CORE" in
 		"$0" 6.0 "$@" || status=1
 		exit $status
 		;;
-	5.7) PHPV=8.3 ;;
-	6.0) PHPV=8.5 ;;
+	5.7) PHPV=${PHP_VERSION:-8.3} ;;
+	6.0) PHPV=${PHP_VERSION:-8.6} ;;
 	*) echo "usage: $0 5.7|6.0|all [playwright arguments]" >&2; exit 2 ;;
 esac
 shift
