@@ -12,14 +12,17 @@ what it needs (a template of the same name in the theme's `templates/` folder):
 
 - `@Contao/juhe_consent/banner.html.twig`: `dialog_attributes`, `headline`,
   `text`, `settings`, `group`, `service`, `service_switch` (inside `service`),
-  `info` (inside `settings`), `buttons`, `links`, `code`, `config`, `script`.
+  `info` and `record` (inside `settings`), `buttons`, `links`, `code`, `config`, `script`.
   `service_switch` is the switch of an optional service: a
   `label.juhe-consent-service__switch` around an
   `input.juhe-consent-switch[data-juhe-consent-service-checkbox]` with the
   service key as `value`, the group alias in `data-juhe-consent-group` and the
   service title as its hidden name. A theme that overrides `service` prints it
   with `{{ block('service_switch') }}`; without it the settings show the group
-  switches only. `banner.info` is the additional
+  switches only. `record` holds the time and the consent ID of the stored choice
+  (`[data-juhe-consent-record]` with `[data-juhe-consent-record-time]` and
+  `[data-juhe-consent-record-id]`); the script fills it in and shows it only for
+  a logged choice. `banner.info` is the additional
   information (HTML from the editor), `banner.links` the further links
   (`url`, `title`); a theme that overrides `links` prints them too. The class
   names and `data-juhe-consent-*` attributes are what the script relies on;

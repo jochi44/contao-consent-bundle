@@ -102,6 +102,14 @@
                 <div class="juhe-consent__info">{{ banner.info|raw }}</div>
             {% endif %}
             {% endblock %}
+
+            {# The stored choice's time and consent ID; consent.js fills it in and shows it once a logged choice exists #}
+            {% block record %}
+                <p class="juhe-consent__record" data-juhe-consent-record hidden>
+                    <span>{{ 'choice_saved'|trans }}: <time data-juhe-consent-record-time></time></span>
+                    <span>{{ 'consent_id'|trans }}: <code data-juhe-consent-record-id></code></span>
+                </p>
+            {% endblock %}
         </div>
         {% endblock %}
 

@@ -101,6 +101,7 @@
 
             return {
                 id: String(value.id || ''),
+                time: value.t,
                 groups: [...new Set([...essential, ...value.g.filter((alias) => aliases.includes(alias))])],
                 services: (Array.isArray(value.s) ? value.s : []).filter((key) => services.some((service) => service.key === key)),
             };
@@ -496,11 +497,12 @@
 
         state = {
             id: previous?.id || uuid(),
+            time: Math.floor(Date.now() / 1000),
             groups: [...new Set([...essential, ...groups])],
             services: [...new Set(allowedServices)],
         };
 
-        const stored = JSON.stringify({ v: config.version, g: state.groups, s: state.services, id: state.id, t: Math.floor(Date.now() / 1000) });
+        const stored = JSON.stringify({ v: config.version, g: state.groups, s: state.services, id: state.id, t: state.time });
 
         if (!restricted) {
             try {
@@ -702,6 +704,44 @@
         return 'none' !== style.display && 'hidden' !== style.visibility;
     });
 
+    /*
+     * The consent ID and the time of the stored choice, so a visitor can name the
+     * entry in the consent log. Only for a choice that is stored and logged.
+     */
+    const record = dialog.querySelector('[data-juhe-consent-record]');
+
+    const showRecord = () => {
+        if (!record) {
+            return;
+        }
+
+        record.hidden = restricted || !config.logUrl || !state?.id;
+
+        if (record.hidden) {
+            return;
+        }
+
+        const date = new Date(state.time * 1000);
+        const format = { dateStyle: 'medium', timeStyle: 'short' };
+        const time = record.querySelector('[data-juhe-consent-record-time]');
+        const id = record.querySelector('[data-juhe-consent-record-id]');
+
+        if (time) {
+            time.dateTime = date.toISOString();
+
+            try {
+                time.textContent = date.toLocaleString(document.documentElement.lang || undefined, format);
+            } catch {
+                // An invalid lang attribute: the browser's own language
+                time.textContent = date.toLocaleString(undefined, format);
+            }
+        }
+
+        if (id) {
+            id.textContent = state.id;
+        }
+    };
+
     const isBlocking = () => 'true' === dialog.getAttribute('aria-modal');
 
     // A reader view (Firefox's Readability) does not know that a <dialog> without "open" is not shown and may
@@ -737,6 +777,7 @@
         });
 
         checkboxes.forEach(mixed);
+        showRecord();
 
         // The bar always shows the groups
         toggleSettings(withSettings || bar);
@@ -1055,11 +1096,14 @@
         const previous = state;
         const stored = read(true);
 
-        if (JSON.stringify(stored) === JSON.stringify(previous)) {
+        state = stored;
+
+        // The same choice saved again only has a newer time
+        const choice = (value) => JSON.stringify(value && [value.id, value.groups, value.services]);
+
+        if (choice(stored) === choice(previous)) {
             return;
         }
-
-        state = stored;
 
         if (services.some((service) => running.has(service.key) && !allows(state, service.group, service.key))) {
             location.reload();

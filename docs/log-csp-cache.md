@@ -22,6 +22,12 @@
   post loses only the log row, never the visitor's choice. A post is at most
   4 KiB, which also bounds the stored group and service lists. Check the
   retention period and the legal basis with your privacy adviser.
+- **Finding a visitor's entries:** the settings show the visitor's own consent ID
+  and the time of the choice (from 1.3). Search the log for that ID. The ID
+  lives in the visitor's browser only: with cleared site data or on another
+  device it is a new one, and the log cannot be matched to a person without it.
+  An entry can be missing for a shown ID, for example when the log was off at
+  the time of the choice or its retention has passed.
 - **Log export:** "Exportieren (CSV)" in the log list downloads the entries of
   the current filter and search, newest first, for example to answer an
   audit request. Only back end users with access to the log

@@ -73,6 +73,40 @@ test.describe("consent log governance", () => {
 		expect(db(`SELECT url FROM tl_juhe_consent_log WHERE consentId='${direct.id}'`)).toBe("/kontakt");
 	});
 
+	test("the settings show the consent ID and time of the logged choice", async ({ page }) => {
+		const record = page.locator("[data-juhe-consent-record]");
+		const open = () => page.evaluate(() => (window as any).juheConsent.open());
+		await page.goto("/");
+		// Before a choice there is no ID
+		await open();
+		await expect(page.locator("[data-juhe-consent-settings]")).toBeVisible();
+		await expect(record).toBeHidden();
+		await page.locator("[data-juhe-consent-action='save']").click();
+		await open();
+		await expect(record).toBeVisible();
+		const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("juhe_consent_1") ?? "{}"));
+		await expect(record.locator("[data-juhe-consent-record-id]")).toHaveText(stored.id);
+		await expect(record.locator("time")).toHaveAttribute("datetime", new Date(stored.t * 1000).toISOString());
+		await expect(record.locator("time")).toContainText(String(new Date(stored.t * 1000).getFullYear()));
+		// The owner finds the entry with exactly this ID
+		await expect.poll(() => db(`SELECT COUNT(*) FROM tl_juhe_consent_log WHERE consentId='${stored.id}'`)).toBe("1");
+		// The choice of an earlier visit, on a phone: the long ID does not widen the dialog
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.reload();
+		await open();
+		await expect(record.locator("[data-juhe-consent-record-id]")).toHaveText(stored.id);
+		expect(await page.locator("#juhe-consent").evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+	});
+
+	test("logging off: the settings show no consent ID", async ({ page }) => {
+		banner("logConsent=0");
+		await page.goto("/");
+		await page.locator("[data-juhe-consent-action='all']").click();
+		await page.evaluate(() => (window as any).juheConsent.open());
+		await expect(page.locator("[data-juhe-consent-settings]")).toBeVisible();
+		await expect(page.locator("[data-juhe-consent-record]")).toBeHidden();
+	});
+
 	test("page address none: the browser sends no page and the log keeps none", async ({ page }) => {
 		banner("logPage='none'");
 		await page.goto("/kontakt");

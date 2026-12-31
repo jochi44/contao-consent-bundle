@@ -231,7 +231,8 @@
 }
 
 .juhe-consent__button[hidden],
-.juhe-consent__settings[hidden] {
+.juhe-consent__settings[hidden],
+.juhe-consent__record[hidden] {
     display: none;
 }
 
@@ -255,6 +256,21 @@
 
 .juhe-consent__info > :last-child {
     margin-bottom: 0;
+}
+
+/* Time and consent ID of the stored choice, one per line */
+.juhe-consent__record {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 0.125rem;
+    margin: 0;
+    color: var(--juhe-consent-muted);
+    font-size: 0.8125rem;
+}
+
+.juhe-consent__record code {
+    overflow-wrap: anywhere;
+    user-select: all;
 }
 
 .juhe-consent__links {

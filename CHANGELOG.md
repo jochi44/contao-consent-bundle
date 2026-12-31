@@ -2,6 +2,15 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## 1.3.0 (2026-12-31)
+
+- The settings show the time and the consent ID of the stored choice in small
+  print, so a visitor can name the ID and the owner finds the entries in the
+  consent log with the search. Only after a choice and while "Auswahl
+  protokollieren" is on. New template block `record`; a theme that overrides
+  `settings` prints it with `{{ block('record') }}`, a theme with its own
+  stylesheet styles `.juhe-consent__record`.
+
 ## 1.2.0 (2026-12-31)
 
 - New banner setting "Animation": "Dezent" (the default, as before), "Fade-In"
