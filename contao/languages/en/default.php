@@ -30,6 +30,8 @@ $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['position'] = ['Position', 'Where 
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['positionOptions'] = ['bottom-left' => 'Bottom left', 'bottom-center' => 'Bottom centre', 'bottom-right' => 'Bottom right', 'center' => 'Centre', 'top-left' => 'Top left', 'top-center' => 'Top centre', 'top-right' => 'Top right'];
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['barPosition'] = ['Position', 'Whether the bar sits at the bottom or the top edge.'];
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['barPositionOptions'] = ['bottom' => 'At the bottom', 'top' => 'At the top'];
+$GLOBALS['TL_LANG']['tl_juhe_consent_banner']['animation'] = ['Animation', 'How the banner appears. Fade-In: it glides in softly from the edge it sits at; in the middle it grows gently. On small screens Fade-In looks like Subtle, with reduced motion the banner appears at once.'];
+$GLOBALS['TL_LANG']['tl_juhe_consent_banner']['animationOptions'] = ['subtle' => 'Subtle', 'fade-in' => 'Fade-In', 'none' => 'None'];
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['blocking'] = ['Block the page until the visitor decides', 'Dims the page on the first visit until a choice is made. The Esc key still releases the page: the banner stays visible but no longer blocks it.'];
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['excludePages'] = ['Do not open automatically on', 'On these pages the banner does not open by itself, e.g. on a contact or landing page. Blocked content stays blocked, and the settings still open from the "Cookie settings" link. The privacy policy and imprint never block the page anyway.'];
 $GLOBALS['TL_LANG']['tl_juhe_consent_banner']['privacyPage'] = ['Privacy policy', ''];

@@ -109,6 +109,18 @@ final class ConsentConfigTest extends TestCase
         $this->assertSame($expected, ConsentConfig::position($banner));
     }
 
+    #[TestWith(['subtle', 'subtle'])]
+    #[TestWith(['fade-in', 'fade-in'])]
+    #[TestWith(['none', 'none'])]
+    #[TestWith(['', 'subtle'])]
+    #[TestWith(['<x>', 'subtle'])]
+    #[TestWith([null, 'subtle'])]
+    #[TestWith([['none'], 'subtle'])]
+    public function testUnknownAnimationIsTheDefault(mixed $value, string $expected): void
+    {
+        $this->assertSame($expected, ConsentConfig::animation($value));
+    }
+
     #[TestWith([365, 365])]
     #[TestWith(['30', 30])]
     #[TestWith([1, 1])]

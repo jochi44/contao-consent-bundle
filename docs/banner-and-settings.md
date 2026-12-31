@@ -31,7 +31,11 @@
   at the bottom left (default), bottom centre, bottom right, in the centre,
   top left, top centre or top right, and the bar at the bottom (default) or
   the top. The card keeps 1rem from the edges and never grows beyond the
-  viewport, and the settings always open in the centre. "Seite bis zur Entscheidung
+  viewport, and the settings always open in the centre. "Animation" decides how
+  the banner appears: "Dezent" (default) fades it in with a short rise,
+  "Fade-In" lets it glide in from the edge it sits at (in the centre it grows a
+  little), "Keine" shows it at once. Below 48rem of width or 30rem of height
+  "Fade-In" looks like "Dezent", and with reduced motion nothing moves. "Seite bis zur Entscheidung
   sperren" makes the first-visit banner blocking with a scrim. The banner's
   privacy policy and imprint pages are never blocked: there it asks as a
   non-modal dialog, so visitors can read them before they choose.

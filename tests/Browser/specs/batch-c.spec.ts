@@ -237,10 +237,11 @@ test.describe("integration API", () => {
 		await page.evaluate(() => {
 			const w = window as any;
 			w.juheConsent.subscribe((state: any) => sessionStorage.setItem("beforeReload", JSON.stringify(state)));
+			w.oldPage = true;
 		});
-		const reloaded = page.waitForEvent("load");
 		await page.locator("[data-juhe-consent-action='save']").click();
-		await reloaded;
+		// A late load event of the first page must not count as the reload
+		await page.waitForFunction(() => !(window as any).oldPage && document.readyState === "complete");
 		expect(JSON.parse((await page.evaluate(() => sessionStorage.getItem("beforeReload"))) ?? "null")).toEqual({ decided: true, groups: ["notwendig"], services: ["s1", "s3"] });
 		expect(count).toBeGreaterThan(0);
 		// After the reload the queue starts with the new state

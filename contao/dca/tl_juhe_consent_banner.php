@@ -22,7 +22,7 @@ $GLOBALS['TL_DCA']['tl_juhe_consent_banner'] = [
     ],
     'palettes' => [
         '__selector__' => ['layout'],
-        'default' => '{title_legend},title;{text_legend},headline,text,infoText,placeholderText,askOnFirstVisit,privacySignals,noOptionalForUsers;{layout_legend},layout,blocking;{pages_legend:hide},excludePages;{link_legend},privacyPage,imprintPage,infoPages;{version_legend},version,lifetime;{log_legend},logConsent,logRetention,logPage',
+        'default' => '{title_legend},title;{text_legend},headline,text,infoText,placeholderText,askOnFirstVisit,privacySignals,noOptionalForUsers;{layout_legend},layout,animation,blocking;{pages_legend:hide},excludePages;{link_legend},privacyPage,imprintPage,infoPages;{version_legend},version,lifetime;{log_legend},logConsent,logRetention,logPage',
     ],
     'subpalettes' => [
         'layout_card' => 'position',
@@ -92,6 +92,13 @@ $GLOBALS['TL_DCA']['tl_juhe_consent_banner'] = [
             'reference' => &$GLOBALS['TL_LANG']['tl_juhe_consent_banner']['barPositionOptions'],
             'eval' => ['tl_class' => 'w50'],
             'sql' => ['type' => 'string', 'length' => 8, 'default' => 'bottom'],
+        ],
+        'animation' => [
+            'inputType' => 'select',
+            'options' => ConsentConfig::ANIMATIONS,
+            'reference' => &$GLOBALS['TL_LANG']['tl_juhe_consent_banner']['animationOptions'],
+            'eval' => ['tl_class' => 'w50'],
+            'sql' => ['type' => 'string', 'length' => 8, 'default' => 'subtle'],
         ],
         'blocking' => [
             'inputType' => 'checkbox',

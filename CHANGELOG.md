@@ -2,6 +2,21 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## 1.2.0 (2026-12-31)
+
+- New banner setting "Animation": "Dezent" (the default, as before), "Fade-In"
+  (the banner glides in from the edge it sits at, in the centre it grows a
+  little) and "Keine". On small and low screens "Fade-In" looks like "Dezent";
+  with reduced motion the banner appears at once. Needs the database update.
+- Blocking banner: only the panel moves when it appears, the scrim behind it
+  fades. Before, the scrim rose together with the panel and left an uncovered
+  strip at the top for a moment.
+- Esc on a blocking banner releases the page without letting the banner appear a
+  second time.
+- Consent log: on the last days of a long month, entries were deleted up to
+  three days before the retention had passed (31 December minus 6 months counted
+  as 1 July). The last day of the shorter month counts now.
+
 ## 1.1.8 (2026-12-21)
 
 - Safari: custom elements in a placeholder or in a service's code (for example

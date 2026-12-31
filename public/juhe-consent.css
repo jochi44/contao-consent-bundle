@@ -69,14 +69,91 @@
     overflow-wrap: anywhere;
 }
 
-.juhe-consent[open] {
-    animation: juhe-consent-in 0.25s ease-out;
+/*
+ * How the banner appears ("Animation"). The card itself moves; while it blocks the
+ * page, the dialog covers the viewport and only its panel moves, the scrim fades.
+ * A banner that is open already ("switched": Esc releases the page, back from the
+ * settings) does not appear a second time.
+ */
+.juhe-consent {
+    --juhe-consent-in-duration: 0.25s;
+    --juhe-consent-in-ease: ease-out;
+    --juhe-consent-in-y: 0.75rem;
+    --juhe-consent-in-scale: 1;
+}
+
+@media screen {
+    .juhe-consent[open] {
+        animation: juhe-consent-in var(--juhe-consent-in-duration) var(--juhe-consent-in-ease) backwards;
+    }
+
+    .juhe-consent[open] .juhe-consent__inner {
+        animation: juhe-consent-panel-in var(--juhe-consent-in-duration) var(--juhe-consent-in-ease) backwards;
+    }
+
+    .juhe-consent[open][aria-modal="true"]::before {
+        animation: juhe-consent-scrim-in var(--juhe-consent-in-duration) ease-out backwards;
+    }
+
+    .juhe-consent[open][data-juhe-consent-animation="none"],
+    .juhe-consent[open][aria-modal="true"][data-juhe-consent-animation="none"]::before,
+    .juhe-consent[open][data-juhe-consent-animation="none"] .juhe-consent__inner,
+    .juhe-consent--switched[open][aria-modal="true"]::before,
+    .juhe-consent--switched[open]:not(.juhe-consent--settings),
+    .juhe-consent--switched[open]:not(.juhe-consent--settings) .juhe-consent__inner {
+        animation: none;
+    }
+}
+
+/* From the edge the banner sits at, in the middle a little larger; small and low screens stay subtle */
+@media screen and (min-width: 48rem) and (min-height: 30.01rem) {
+    .juhe-consent[data-juhe-consent-animation="fade-in"]:not(.juhe-consent--settings) {
+        --juhe-consent-in-duration: 0.5s;
+        --juhe-consent-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --juhe-consent-in-y: calc(100% + 1rem);
+    }
+
+    .juhe-consent[data-juhe-consent-animation="fade-in"][data-juhe-consent-position^="top"]:not(.juhe-consent--settings) {
+        --juhe-consent-in-y: calc(-100% - 1rem);
+    }
+
+    .juhe-consent[data-juhe-consent-animation="fade-in"][data-juhe-consent-position="center"]:not(.juhe-consent--settings) {
+        --juhe-consent-in-y: 0rem;
+        --juhe-consent-in-scale: 0.97;
+    }
+}
+
+.juhe-consent,
+.juhe-consent[aria-modal="true"] .juhe-consent__inner {
+    --juhe-consent-in-from: 0;
+    --juhe-consent-in-move: var(--juhe-consent-in-y);
+    --juhe-consent-in-size: var(--juhe-consent-in-scale);
+}
+
+.juhe-consent[aria-modal="true"],
+.juhe-consent:not([aria-modal="true"]) .juhe-consent__inner {
+    --juhe-consent-in-from: 1;
+    --juhe-consent-in-move: 0rem;
+    --juhe-consent-in-size: 1;
 }
 
 @keyframes juhe-consent-in {
     from {
+        opacity: var(--juhe-consent-in-from);
+        transform: translateY(var(--juhe-consent-in-move)) scale(var(--juhe-consent-in-size));
+    }
+}
+
+@keyframes juhe-consent-panel-in {
+    from {
+        opacity: var(--juhe-consent-in-from);
+        transform: translateY(var(--juhe-consent-in-move)) scale(var(--juhe-consent-in-size));
+    }
+}
+
+@keyframes juhe-consent-scrim-in {
+    from {
         opacity: 0;
-        transform: translateY(0.75rem);
     }
 }
 
@@ -724,7 +801,9 @@
 
 /* Last, so it wins over every transition above */
 @media (prefers-reduced-motion: reduce) {
-    .juhe-consent[open] {
+    .juhe-consent[open],
+    .juhe-consent[open][aria-modal="true"]::before,
+    .juhe-consent[open] .juhe-consent__inner {
         animation: none;
     }
 

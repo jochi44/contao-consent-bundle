@@ -26,7 +26,9 @@ what it needs (a template of the same name in the theme's `templates/` folder):
   keep them. `data-juhe-consent-position` on the dialog carries the position
   (`bottom-left`, `bottom-center`, `bottom-right`, `center`, `top-left`,
   `top-center`, `top-right`; for the bar `bottom` or `top`) for a theme's own
-  stylesheet. The dialog is rendered with `aria-hidden="true"`, which the
+  stylesheet. `data-juhe-consent-animation` carries how the banner appears
+  (`subtle`, `fade-in`, `none`); a theme with its own stylesheet animates by
+  it. The dialog is rendered with `aria-hidden="true"`, which the
   script removes while it is open (see [Accessibility](accessibility.md)).
 - A close button: the bundle's template has none, a theme adds one with
   `data-juhe-consent-action="close"` and an `aria-label` (the `close` label of

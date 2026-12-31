@@ -743,6 +743,9 @@
         dialog.classList.toggle('juhe-consent--settings', withSettings && !bar);
         shownWithSettings = withSettings;
 
+        // Already there: the scrim stays, and only settings that open appear with an animation
+        dialog.classList.toggle('juhe-consent--switched', dialog.open);
+
         // The close event of this switch arrives later and is ignored
         if (dialog.open) {
             shown = false;

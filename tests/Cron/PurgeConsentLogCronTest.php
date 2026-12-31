@@ -23,6 +23,16 @@ final class PurgeConsentLogCronTest extends TestCase
         $this->assertSame($expected, gmdate('Y-m-d H:i:s', PurgeConsentLogCron::cutoff(self::NOW, $months)));
     }
 
+    public function testADayTheMonthDoesNotHaveIsItsLastDay(): void
+    {
+        $cutoff = static fn (string $now, int $months): string => gmdate('Y-m-d H:i:s', PurgeConsentLogCron::cutoff((int) strtotime($now.' UTC'), $months));
+
+        $this->assertSame('2026-06-30 14:00:00', $cutoff('2026-12-31 14:00:00', 6));
+        $this->assertSame('2026-02-28 23:59:59', $cutoff('2026-08-31 23:59:59', 6));
+        $this->assertSame('2027-02-28 00:00:00', $cutoff('2028-02-29 00:00:00', 12));
+        $this->assertSame('2025-12-31 08:00:00', $cutoff('2026-12-31 08:00:00', 12));
+    }
+
     public function testDeletesPerBannerRetentionWithTheDefaultForTheRest(): void
     {
         $connection = $this->createMock(Connection::class);

@@ -28,6 +28,11 @@ final class ConsentConfig
     public const BAR_POSITIONS = ['bottom', 'top'];
 
     /**
+     * How the banner appears; the first one is the default. The direction follows the position.
+     */
+    public const ANIMATIONS = ['subtle', 'fade-in', 'none'];
+
+    /**
      * Where the code of a service goes after consent; the first one is the default.
      */
     public const CODE_POSITIONS = ['body', 'head'];
@@ -108,6 +113,7 @@ final class ConsentConfig
             'restrict_users' => (bool) ($banner['noOptionalForUsers'] ?? false),
             'layout' => self::layout($banner['layout'] ?? null),
             'position' => self::position($banner),
+            'animation' => self::animation($banner['animation'] ?? null),
             'blocking' => (bool) ($banner['blocking'] ?? false),
             'privacy_url' => $this->pageUrl((int) $banner['privacyPage']),
             'imprint_url' => $this->pageUrl((int) $banner['imprintPage']),
@@ -229,6 +235,14 @@ final class ConsentConfig
             : [self::CARD_POSITIONS, $banner['position'] ?? null];
 
         return \in_array($value, $positions, true) ? $value : $positions[0];
+    }
+
+    /**
+     * How the banner appears; anything unknown is the default.
+     */
+    public static function animation(mixed $value): string
+    {
+        return \in_array($value, self::ANIMATIONS, true) ? $value : self::ANIMATIONS[0];
     }
 
     /**

@@ -45,10 +45,15 @@ final class PurgeConsentLogCron
     }
 
     /**
-     * The same moment, the given number of calendar months back (UTC).
+     * The same moment, the given number of calendar months back (UTC). A day the
+     * month does not have becomes its last day: 31 December minus 6 is 30 June,
+     * where PHP alone would say 1 July and delete a day too early.
      */
     public static function cutoff(int $now, int $months): int
     {
-        return (new \DateTimeImmutable('@'.$now))->modify(\sprintf('-%d months', $months))->getTimestamp();
+        $date = new \DateTimeImmutable('@'.$now);
+        $month = $date->modify('first day of this month')->modify(\sprintf('-%d months', $months));
+
+        return $month->setDate((int) $month->format('Y'), (int) $month->format('n'), min((int) $date->format('j'), (int) $month->format('t')))->getTimestamp();
     }
 }
