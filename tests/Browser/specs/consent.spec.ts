@@ -384,7 +384,7 @@ test.describe.serial("bar layout, blocking", () => {
 		await expect(page.locator("[data-juhe-consent-settings]")).toBeVisible();
 		await expect(page.locator("[data-juhe-consent-action='save']")).toBeVisible();
 		await expect(page.locator("[data-juhe-consent-action='settings']")).toBeHidden();
-		expect(await active(page)).toBe("button@essential.juhe-consent__button");
+		expect(await active(page)).toBe("h2.juhe-consent__headline");
 		await axe(page, "#juhe-consent");
 		expect(await tabThroughUnobscured(page)).toEqual([]);
 		await page.keyboard.press("Escape");

@@ -55,6 +55,23 @@ test("the reloaded page keeps the withdrawal even if it reads the old stored cho
 	expect(JSON.parse((await fresh.evaluate((key) => localStorage.getItem(key), KEY)) ?? "null")?.g).toEqual(["necessary"]);
 });
 
+test("a clock that was set back keeps the choice; a time far ahead asks again", async ({ page }) => {
+	await acceptAll(page);
+	const ahead = (seconds: number) => page.evaluate(([key, s]) => {
+		const value = JSON.parse(localStorage.getItem(key as string) ?? "null");
+		value.t = Math.floor(Date.now() / 1000) + (s as number);
+		localStorage.setItem(key as string, JSON.stringify(value));
+	}, [KEY, seconds]);
+	await ahead(60);
+	await page.reload();
+	expect(await page.evaluate(() => (window as any).juheConsent.state().decided)).toBe(true);
+	await expect(dialog(page)).toBeHidden();
+	await ahead(86400);
+	await page.reload();
+	expect(await page.evaluate(() => (window as any).juheConsent.state().decided)).toBe(false);
+	await expect(dialog(page)).toBeVisible();
+});
+
 test("withdraw and reload 20 times without a stubbed storage", async ({ page }) => {
 	let ran = 0;
 	for (let i = 0; i < 20; i += 1) {

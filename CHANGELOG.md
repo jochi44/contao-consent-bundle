@@ -2,6 +2,18 @@
 
 All notable changes to this bundle. Versions follow semantic versioning.
 
+## 1.3.1 (2027-01-01)
+
+- A blocking banner that appears by itself no longer shows a focus ring around
+  its headline or its first button. Focus starts at the headline, without a
+  ring; the first Tab reaches the first control, with its ring. Before, the ring
+  depended on the animation and the screen size, and Enter or Space pressed
+  right after the page loaded could trigger the first button.
+- The bar with the animation "Fade-In", reopened by a visitor: focus goes to its
+  first button again, not to the headline.
+- A choice made shortly before the device set its clock back no longer gets lost:
+  a stored time up to an hour ahead still counts.
+
 ## 1.3.0 (2026-12-31)
 
 - The settings show the time and the consent ID of the stored choice in small

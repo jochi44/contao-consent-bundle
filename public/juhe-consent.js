@@ -59,6 +59,9 @@
     const aliases = config.groups.map((group) => group.alias);
     const services = config.groups.flatMap((group) => group.services.map((service) => ({ ...service, group: group.alias })));
 
+    // Seconds a stored choice may lie ahead of the device clock
+    const clockTolerance = 3600;
+
     // A choice counts for the banner's lifetime in days (one year by default)
     const maxAge = (Number.isInteger(config.lifetime) && config.lifetime > 0 ? config.lifetime : 365) * 86400;
 
@@ -92,10 +95,13 @@
         try {
             const value = JSON.parse((fromStorage ? null : carried) ?? (localStorage.getItem(config.storage) || 'null'));
 
-            // A new banner version or a choice older than the lifetime asks again
+            /*
+             * A new banner version or a choice older than the lifetime asks again. A time
+             * slightly ahead is fine: the device may have corrected its clock since.
+             */
             const now = Date.now() / 1000;
 
-            if (!value || value.v !== config.version || !Array.isArray(value.g) || !Number.isFinite(value.t) || value.t < 0 || value.t > now || now - value.t > maxAge) {
+            if (!value || value.v !== config.version || !Array.isArray(value.g) || !Number.isFinite(value.t) || value.t < 0 || value.t > now + clockTolerance || now - value.t > maxAge) {
                 return null;
             }
 
@@ -623,11 +629,21 @@
         return inner && 'hidden' === getComputedStyle(dialog).overflow ? inner : dialog;
     };
 
+    // Where the element stands once the banner has appeared: a panel that glides in starts outside the window
+    const visibleAtRest = (element) => {
+        const parts = [dialog, dialog.querySelector('.juhe-consent__inner')].filter(Boolean);
+        parts.forEach((part) => part.style.setProperty('animation', 'none', 'important'));
+        const result = visible(element);
+        parts.forEach((part) => part.style.removeProperty('animation'));
+
+        return result;
+    };
+
     const focusStart = (target) => {
         const box = scroller();
         dialog.scrollTop = 0;
         box.scrollTop = 0;
-        const start = target && visible(target) ? target : headline || target;
+        const start = target && visibleAtRest(target) ? target : headline || target;
         start?.focus({ preventScroll: true });
 
         // Firefox scrolls to the control the dialog focused only after this
@@ -802,8 +818,14 @@
         dialog.removeAttribute('aria-hidden');
         dialog.show();
 
+        /*
+         * A banner nobody asked for starts at its headline: no button looks chosen in
+         * advance, and Enter or Space pressed for the page gives no consent. Opened by
+         * the visitor, focus goes to the first control.
+         */
         if (blocking) {
-            focusStart(withSettings && !bar ? settings.querySelector('input:not([disabled])') : firstAction());
+            const control = withSettings && !bar ? settings.querySelector('input:not([disabled])') : firstAction();
+            focusStart(withSettings || !headline ? control : null);
         }
 
         shown = true;
@@ -986,7 +1008,7 @@
             const last = stops[stops.length - 1];
             const current = document.activeElement;
 
-            if (event.shiftKey && (current === first || !dialog.contains(current))) {
+            if (event.shiftKey && (current === first || current === headline || !dialog.contains(current))) {
                 event.preventDefault();
                 last.focus();
             } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {

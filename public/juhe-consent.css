@@ -242,6 +242,11 @@
     outline-offset: 2px;
 }
 
+/* Only the script focuses the headline, as the start for screen readers and the Tab key; it is no control */
+.juhe-consent .juhe-consent__headline:focus-visible {
+    outline: none;
+}
+
 /* Additional information below the groups, across all columns of the bar */
 .juhe-consent__info {
     grid-column: 1 / -1;

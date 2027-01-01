@@ -14,9 +14,13 @@ The banner targets WCAG 2.2 AA; `axe-core` reports no violations in any state.
 - **Hidden when closed:** the closed dialog carries `aria-hidden="true"`, so a
   reader view (Firefox) does not take the banner text for the page's content.
   The script removes it while the dialog is open.
-- **Focus:** the settings focus the first switch, a blocking banner or the
-  bar its first button. The dialog opens at its start: when that control is
-  not in view (a long text on a phone), focus starts at the headline. After the choice or Esc, focus returns to the button or
+- **Focus:** a blocking banner that appears by itself starts at its headline:
+  a screen reader announces the dialog, the first Tab reaches the first
+  control, and Enter or Space gives no consent by accident. The headline is no
+  control and shows no focus ring; every control does. Opened by the visitor,
+  the settings focus the first switch and the bar its first button. The dialog
+  opens at its start: when that control is not in view (a long text on a
+  phone), focus starts at the headline as well. After the choice or Esc, focus returns to the button or
   link that opened the settings. "Inhalt laden" moves focus to the loaded
   content. In the settings, the sticky buttons never cover the focused
   element, and they stop being sticky on short screens (e.g. 400 percent zoom).
